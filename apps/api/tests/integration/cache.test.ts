@@ -2,8 +2,11 @@ import request from "supertest";
 import { createApp } from "../../src/app";
 import { prisma } from "../../src/config/prisma";
 import { redis } from "../../src/config/redis";
+import { listProductsQuerySchema } from "../../src/modules/products/schema";
 
 const app = createApp();
+
+const cacheKey = `products:list:${JSON.stringify(listProductsQuerySchema.parse({}))}`;
 
 afterAll(async () => {
   await prisma.$disconnect();
@@ -12,12 +15,12 @@ afterAll(async () => {
 
 describe("Products caching", () => {
   it("caches the product list and invalidates it on write", async () => {
-    await redis.del("products:list");
+    await redis.del(cacheKey);
 
     const first = await request(app).get("/api/v1/products");
     expect(first.status).toBe(200);
 
-    const cached = await redis.get("products:list");
+    const cached = await redis.get(cacheKey);
     expect(cached).not.toBeNull();
 
     // directly create a product to trigger invalidation via the service layer
@@ -44,7 +47,7 @@ describe("Products caching", () => {
         stock: 1,
       });
 
-    const afterWrite = await redis.get("products:list");
+    const afterWrite = await redis.get(cacheKey);
     expect(afterWrite).toBeNull();
   });
 });

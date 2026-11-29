@@ -34,7 +34,9 @@ describe("Products", () => {
   it("lists products without auth", async () => {
     const res = await request(app).get("/api/v1/products");
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
+    expect(Array.isArray(res.body.items)).toBe(true);
+    expect(typeof res.body.total).toBe("number");
+    expect(res.body.page).toBe(1);
   });
 
   it("blocks a regular user from creating a product", async () => {
