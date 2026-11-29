@@ -1,10 +1,12 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
-  provider = "postgresql"
+  provider   = "postgresql"
+  extensions = [vector]
 }
 
 enum Role {
@@ -28,15 +30,36 @@ model User {
 }
 
 model Product {
-  id          String      @id @default(uuid())
-  name        String
-  description String
-  price       Float
-  stock       Int
-  embedding   Unsupported("vector(384)")?
-  orderItems  OrderItem[]
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  id              String      @id @default(uuid())
+  name            String
+  description     String
+  price           Float
+  originalPrice   Float?
+  discountPercent Int?
+  stock           Int
+  images          String[]    @default([])
+  category        String      @default("t-shirts")
+  dressStyle      String      @default("Casual")
+  sizes           String[]    @default([])
+  colors          String[]    @default([])
+  ratingAvg       Float       @default(0)
+  ratingCount     Int         @default(0)
+  embedding       Unsupported("vector(384)")?
+  orderItems      OrderItem[]
+  reviews         Review[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id])
+  userId     String
+  rating     Int
+  comment    String
+  verified   Boolean  @default(true)
+  createdAt  DateTime @default(now())
 }
 
 model Order {
