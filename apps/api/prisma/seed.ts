@@ -1,4 +1,5 @@
 import "dotenv/config";
+import bcrypt from "bcrypt";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { embedText } from "../src/lib/embeddings";
@@ -31,276 +32,270 @@ type SeedProduct = {
   sizes: string[];
   colors: string[];
   images: string[];
-  ratingAvg: number;
-  ratingCount: number;
 };
+
+function productImages(
+  folder: string,
+  category: string,
+  count: number,
+  ext: "jpg" | "png",
+) {
+  return Array.from(
+    { length: count },
+    (_, i) => `/img/products/${category}/${folder}/${i + 1}.${ext}`,
+  );
+}
 
 const products: SeedProduct[] = [
   {
-    name: "Gradient Graphic T-shirt",
+    name: "Adidas Climacool 1",
     description:
-      "A graphic t-shirt with a bold gradient print, soft breathable cotton fabric, relaxed everyday fit.",
-    price: 145,
-    stock: 40,
-    category: "t-shirts",
-    dressStyle: "Casual",
-    sizes: ["Small", "Medium", "Large", "X-Large"],
-    colors: ["#000000", "#FFFFFF"],
-    images: [],
-    ratingAvg: 3.5,
-    ratingCount: 12,
-  },
-  {
-    name: "Polo with Tipping Details",
-    description:
-      "Classic polo shirt with contrast tipping on the collar and sleeves, breathable pique cotton.",
-    price: 180,
-    stock: 35,
-    category: "shirts",
-    dressStyle: "Casual",
-    sizes: ["Small", "Medium", "Large"],
-    colors: ["#31344F", "#4F583E"],
-    images: [],
-    ratingAvg: 4.5,
-    ratingCount: 21,
-  },
-  {
-    name: "Black Striped T-shirt",
-    description:
-      "Striped t-shirt in black and white, slim fit, soft jersey cotton blend.",
-    price: 120,
-    originalPrice: 150,
-    discountPercent: 30,
-    stock: 50,
-    category: "t-shirts",
-    dressStyle: "Casual",
-    sizes: ["Small", "Medium", "Large", "X-Large"],
-    colors: ["#000000"],
-    images: [],
-    ratingAvg: 5.0,
-    ratingCount: 34,
-  },
-  {
-    name: "Skinny Fit Jeans",
-    description:
-      "Skinny fit stretch denim jeans, mid-rise, tapered leg for a modern silhouette.",
-    price: 240,
-    originalPrice: 260,
-    discountPercent: 20,
+      "Lightweight running sneaker with a breathable Climacool mesh upper and a cushioned sole built for all-day comfort.",
+    price: 220,
     stock: 30,
-    category: "jeans",
-    dressStyle: "Casual",
-    sizes: ["Small", "Medium", "Large"],
-    colors: ["#1E3A8A"],
-    images: [],
-    ratingAvg: 3.5,
-    ratingCount: 18,
-  },
-  {
-    name: "Checkered Shirt",
-    description:
-      "Classic checkered button-down shirt, breathable cotton weave, regular fit.",
-    price: 180,
-    stock: 28,
-    category: "shirts",
-    dressStyle: "Casual",
-    sizes: ["Small", "Medium", "Large"],
-    colors: ["#B22222"],
-    images: [],
-    ratingAvg: 4.5,
-    ratingCount: 15,
-  },
-  {
-    name: "Sleeve Striped T-shirt",
-    description:
-      "Long-sleeve striped t-shirt, lightweight cotton, relaxed fit for everyday wear.",
-    price: 130,
-    originalPrice: 160,
-    discountPercent: 30,
-    stock: 45,
-    category: "t-shirts",
-    dressStyle: "Casual",
-    sizes: ["Small", "Medium", "Large", "X-Large"],
-    colors: ["#000000", "#FFFFFF"],
-    images: [],
-    ratingAvg: 4.5,
-    ratingCount: 9,
-  },
-  {
-    name: "Vertical Striped Shirt",
-    description:
-      "Vertical striped dress shirt, tailored fit, crisp cotton poplin, ideal for smart-casual looks.",
-    price: 212,
-    originalPrice: 232,
-    discountPercent: 20,
-    stock: 22,
-    category: "shirts",
-    dressStyle: "Formal",
-    sizes: ["Small", "Medium", "Large"],
-    colors: ["#31344F"],
-    images: [],
-    ratingAvg: 5.0,
-    ratingCount: 27,
-  },
-  {
-    name: "Courage Graphic T-shirt",
-    description:
-      "Bold graphic print t-shirt with 'courage' typography, soft ringspun cotton.",
-    price: 145,
-    stock: 38,
-    category: "t-shirts",
-    dressStyle: "Casual",
-    sizes: ["Small", "Medium", "Large"],
-    colors: ["#000000"],
-    images: [],
-    ratingAvg: 4.0,
-    ratingCount: 11,
-  },
-  {
-    name: "Loose Fit Bermuda Shorts",
-    description:
-      "Loose fit bermuda shorts, lightweight twill fabric, elastic waistband with drawstring.",
-    price: 80,
-    stock: 33,
-    category: "shorts",
+    category: "shoe",
     dressStyle: "Gym",
-    sizes: ["Small", "Medium", "Large", "X-Large"],
-    colors: ["#4F583E"],
-    images: [],
-    ratingAvg: 3.0,
-    ratingCount: 7,
+    sizes: ["40", "41", "42", "43", "44", "45"],
+    colors: ["#000000", "#FFFFFF"],
+    images: productImages("adidas-climacool-1", "shoe", 6, "jpg"),
   },
   {
-    name: "Faded Skinny Jeans",
+    name: "Adidas NMD_R1 Primeblue",
     description:
-      "Faded wash skinny jeans, stretch denim, mid-rise fit with tapered leg.",
-    price: 210,
-    stock: 26,
-    category: "jeans",
+      "Sustainable-fiber sneaker with a Boost midsole and sock-like Primeknit upper, built for everyday street wear.",
+    price: 260,
+    originalPrice: 290,
+    discountPercent: 10,
+    stock: 25,
+    category: "shoe",
     dressStyle: "Casual",
-    sizes: ["Small", "Medium", "Large"],
-    colors: ["#1E3A8A"],
-    images: [],
-    ratingAvg: 4.5,
-    ratingCount: 19,
+    sizes: ["40", "41", "42", "43", "44"],
+    colors: ["#1E3A8A", "#FFFFFF"],
+    images: productImages("adidas-nmd_r1-primeblue", "shoe", 6, "jpg"),
+  },
+  {
+    name: "Adidas XZ8000",
+    description:
+      "Retro-inspired chunky sneaker with a layered mesh and suede upper and a durable rubber outsole.",
+    price: 235,
+    stock: 18,
+    category: "shoe",
+    dressStyle: "Casual",
+    sizes: ["40", "41", "42", "43"],
+    colors: ["#4F583E", "#000000"],
+    images: productImages("adidas-xz8000", "shoe", 5, "jpg"),
+  },
+  {
+    name: "Converse Run Star Motion Hi",
+    description:
+      "High-top basketball-inspired sneaker with a chunky lugged sole and canvas upper for a bold, elevated silhouette.",
+    price: 195,
+    originalPrice: 220,
+    discountPercent: 10,
+    stock: 22,
+    category: "shoe",
+    dressStyle: "Party",
+    sizes: ["39", "40", "41", "42", "43"],
+    colors: ["#000000"],
+    images: productImages("converse-run-star-motion-hi", "shoe", 6, "jpg"),
+  },
+  {
+    name: "Puma Blaze of Glory Energy",
+    description:
+      "Mid-top sneaker with a cushioned foam midsole and perforated suede/mesh upper for breathable daily wear.",
+    price: 175,
+    stock: 28,
+    category: "shoe",
+    dressStyle: "Formal",
+    sizes: ["40", "41", "42", "43", "44"],
+    colors: ["#B22222", "#000000"],
+    images: productImages("puma-blaze-of-glory-energy", "shoe", 6, "jpg"),
+  },
+  {
+    name: "Vans Sk8-Hi Tapered Stackform",
+    description:
+      "Platform-soled take on the classic Sk8-Hi skate shoe, padded collar, durable canvas and suede upper.",
+    price: 150,
+    originalPrice: 170,
+    discountPercent: 12,
+    stock: 20,
+    category: "shoe",
+    dressStyle: "Casual",
+    sizes: ["38", "39", "40", "41", "42"],
+    colors: ["#000000", "#FFFFFF"],
+    images: productImages("vans-sk8-hi-tapered-stackform", "shoe", 5, "jpg"),
   },
   {
     name: "One Life Graphic T-shirt",
     description:
-      "This graphic t-shirt which is perfect for any occasion. Crafted from a soft and breathable fabric, it offers superior comfort and style.",
+      "Graphic t-shirt perfect for any occasion. Crafted from a soft and breathable fabric, it offers superior comfort and style.",
     price: 260,
     originalPrice: 300,
     discountPercent: 40,
     stock: 20,
-    category: "t-shirts",
+    category: "t-shirt",
     dressStyle: "Casual",
     sizes: ["Small", "Medium", "Large", "X-Large"],
     colors: ["#4F4631", "#314F4A", "#31344F"],
-    images: [],
-    ratingAvg: 4.5,
-    ratingCount: 451,
+    images: productImages("one-life-graphic-t-shirt", "t-shirt", 3, "png"),
   },
   {
-    name: "T-shirt with Tape Details",
+    name: "Sixth June Carpenter Pants",
     description:
-      "T-shirt with contrast tape detailing along the sleeves, cotton jersey, regular fit.",
-    price: 120,
-    stock: 41,
-    category: "t-shirts",
-    dressStyle: "Casual",
-    sizes: ["Small", "Medium", "Large"],
-    colors: ["#000000"],
-    images: [],
-    ratingAvg: 4.5,
-    ratingCount: 14,
-  },
-  {
-    name: "Polo with Contrast Trims",
-    description:
-      "Polo shirt with contrast trim detailing on the collar and cuffs, pique cotton.",
-    price: 212,
-    originalPrice: 242,
-    discountPercent: 20,
-    stock: 24,
-    category: "shirts",
+      "Workwear-inspired carpenter pants with a relaxed fit, reinforced seams and a signature hammer loop.",
+    price: 185,
+    stock: 32,
+    category: "trousers",
     dressStyle: "Formal",
-    sizes: ["Small", "Medium", "Large"],
-    colors: ["#31344F"],
-    images: [],
-    ratingAvg: 4.0,
-    ratingCount: 8,
+    sizes: ["28", "30", "32", "34", "36"],
+    colors: ["#4F583E", "#000000"],
+    images: productImages("sixth-june-carpenter-pants", "trousers", 6, "jpg"),
+  },
+  {
+    name: "Sixth June Tactical Pants",
+    description:
+      "Multi-pocket tactical trousers in a durable ripstop fabric with an adjustable drawstring waist.",
+    price: 198,
+    originalPrice: 220,
+    discountPercent: 10,
+    stock: 27,
+    category: "trousers",
+    dressStyle: "Casual",
+    sizes: ["28", "30", "32", "34", "36"],
+    colors: ["#000000", "#31344F"],
+    images: productImages("sixth-june-tactical-pants", "trousers", 6, "jpg"),
   },
 ];
 
-const sampleReviews = [
+// Demo reviewer accounts. Emails are deliberately "firstname.lastname@..." so
+// the API's deriveNameFromEmail() turns them back into readable display
+// names (e.g. "sarah.miller@example.com" -> "Sarah Miller") when reviews are
+// read back — see apps/api/src/modules/products/service.ts.
+const reviewerSeeds = [
+  "sarah.miller@example.com",
+  "alex.king@example.com",
+  "james.lee@example.com",
+  "olivia.parker@example.com",
+  "ethan.ross@example.com",
+  "samantha.davis@example.com",
+  "michael.chen@example.com",
+  "emma.wilson@example.com",
+];
+
+const commentPool = [
   {
-    name: "Samantha D.",
     rating: 5,
     comment:
-      "I absolutely love this! The design is unique and the fabric feels so comfortable.",
+      "I absolutely love this! The design is unique and it feels so comfortable.",
   },
   {
-    name: "Alex M.",
     rating: 4,
-    comment:
-      "Exceeded my expectations! The colors are vibrant and the print quality is top-notch.",
+    comment: "Exceeded my expectations! Great quality and the fit is perfect.",
   },
   {
-    name: "Ethan R.",
+    rating: 5,
+    comment: "A must-have — true to size and the build quality is excellent.",
+  },
+  {
+    rating: 4,
+    comment: "Really happy with this purchase, looks even better in person.",
+  },
+  {
+    rating: 3,
+    comment:
+      "Decent overall, but I expected slightly better quality for the price.",
+  },
+  {
     rating: 5,
     comment:
-      "A must-have for anyone who appreciates good design. Fit is perfect.",
+      "Fast shipping and the product matches the photos exactly. Will buy again.",
+  },
+  {
+    rating: 4,
+    comment: "Good value for money, fits true to size and feels well made.",
+  },
+  {
+    rating: 5,
+    comment: "This has become my favorite — comfortable, stylish, and durable.",
   },
 ];
+
+function pickRandom<T>(arr: T[], count: number): T[] {
+  const shuffled = [...arr].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count);
+}
+
+function daysAgo(days: number): Date {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return d;
+}
+
+async function ensureReviewers(): Promise<{ id: string }[]> {
+  const passwordHash = await bcrypt.hash("Password123!", 10);
+  const users = [];
+  for (const email of reviewerSeeds) {
+    const user = await prisma.user.upsert({
+      where: { email },
+      update: {},
+      create: { email, password: passwordHash },
+    });
+    users.push(user);
+  }
+  return users;
+}
 
 async function main() {
+  console.log("Resetting products (and their reviews) before reseeding...");
+  await prisma.review.deleteMany();
+  await prisma.product.deleteMany();
+
+  console.log("Ensuring demo reviewer accounts exist...");
+  const reviewers = await ensureReviewers();
+
   console.log("Seeding products...");
 
-  // A placeholder "reviewer" user id for seeded reviews — replace with a real
-  // userId if you want reviews tied to an actual account.
-  const reviewerUser = await prisma.user.findFirst();
-  if (!reviewerUser) {
-    console.warn(
-      "No users found — skipping seeded reviews. Register a user first if you want sample reviews.",
-    );
-  }
-
   for (const p of products) {
-    const { ratingAvg, ratingCount, ...createData } = p;
-    const created = await prisma.product.create({ data: createData });
+    const created = await prisma.product.create({ data: p });
     await setEmbedding(created.id, created.name, created.description);
     console.log(`Created: ${created.name}`);
 
-    if (reviewerUser) {
-      for (const r of sampleReviews.slice(
-        0,
-        Math.min(3, Math.ceil(ratingCount / 5) || 1),
-      )) {
-        await prisma.review.create({
-          data: {
-            productId: created.id,
-            userId: reviewerUser.id,
-            rating: r.rating,
-            comment: r.comment,
-          },
-        });
-      }
-      const agg = await prisma.review.aggregate({
-        where: { productId: created.id },
-        _avg: { rating: true },
-        _count: { rating: true },
-      });
-      await prisma.product.update({
-        where: { id: created.id },
+    // 3-6 reviews per product, each from a different random reviewer, with
+    // a random comment/rating and a spread-out createdAt so "Posted on ..."
+    // dates vary realistically instead of all showing "today".
+    const reviewCount = 3 + Math.floor(Math.random() * 4); // 3-6
+    const chosenReviewers = pickRandom(
+      reviewers,
+      Math.min(reviewCount, reviewers.length),
+    );
+    const chosenComments = pickRandom(commentPool, chosenReviewers.length);
+
+    for (let i = 0; i < chosenReviewers.length; i++) {
+      await prisma.review.create({
         data: {
-          ratingAvg: agg._avg.rating ?? ratingAvg,
-          ratingCount: agg._count.rating,
+          productId: created.id,
+          userId: chosenReviewers[i].id,
+          rating: chosenComments[i].rating,
+          comment: chosenComments[i].comment,
+          createdAt: daysAgo(Math.floor(Math.random() * 120)),
         },
       });
     }
+
+    const agg = await prisma.review.aggregate({
+      where: { productId: created.id },
+      _avg: { rating: true },
+      _count: { rating: true },
+    });
+    await prisma.product.update({
+      where: { id: created.id },
+      data: { ratingAvg: agg._avg.rating ?? 0, ratingCount: agg._count.rating },
+    });
   }
 
-  console.log(`Seeded ${products.length} products.`);
+  console.log(
+    `Seeded ${products.length} products with reviews from ${reviewers.length} demo reviewers.`,
+  );
 }
 
 main()

@@ -26,6 +26,7 @@ model User {
   password  String
   role      Role     @default(USER)
   orders    Order[]
+  reviews   Review[]
   createdAt DateTime @default(now())
 }
 
@@ -56,6 +57,7 @@ model Review {
   productId  String
   product    Product  @relation(fields: [productId], references: [id])
   userId     String
+  user       User     @relation(fields: [userId], references: [id])
   rating     Int
   comment    String
   verified   Boolean  @default(true)
