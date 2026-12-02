@@ -3,10 +3,43 @@
 @tailwind utilities;
 
 :root {
+  /* Roughly matches a 4-column product grid inside the 1240px max-width
+     container with gap-6 (24px) gutters: (1240 - 3*24) / 4 ≈ 292px.
+     Adjust once the actual ProductCard component is in place and you can
+     see it against the real grid. */
   --productCard: 292px;
 }
 
 body {
   background: #ffffff;
   color: #000000;
+}
+
+.range-thumb {
+  height: 1.5rem;
+}
+.range-thumb::-webkit-slider-runnable-track {
+  background: transparent;
+}
+.range-thumb::-moz-range-track {
+  background: transparent;
+}
+.range-thumb::-webkit-slider-thumb {
+  appearance: none;
+  pointer-events: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #000000;
+  cursor: pointer;
+  margin-top: 0;
+}
+.range-thumb::-moz-range-thumb {
+  pointer-events: auto;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 9999px;
+  background: #000000;
+  cursor: pointer;
 }

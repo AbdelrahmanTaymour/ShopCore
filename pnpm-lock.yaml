@@ -233,8 +233,8 @@ importers:
         specifier: ^4.8.4
         version: 4.8.4(supports-color@8.1.1)
       stripe:
-        specifier: ^14.25.0
-        version: 14.25.0
+        specifier: ^23.2.0
+        version: 23.2.0(@types/node@26.6.6)
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -4307,9 +4307,14 @@ packages:
     resolution: {integrity: sha512-ErcwpJBYr8EfX/Br7JauOIGXoRE92w0hVtuS9j92UFgbATxA+WRSIZksSUDzEeItfWB/0QCEprTZT55RSINUHQ==}
     engines: {node: '>=22'}
 
-  stripe@14.25.0:
-    resolution: {integrity: sha512-wQS3GNMofCXwH8TSje8E1SE8zr6ODiGtHQgPtO95p9Mb4FhKC9jvXR2NUTpZ9ZINlckJcFidCmaTFV4P6vsb9g==}
-    engines: {node: '>=12.*'}
+  stripe@23.2.0:
+    resolution: {integrity: sha512-0W0J4yA9qFO2rnF61v8Y62OiO2SmAR+Cv04VJaFUMpCxiq8lG5bxEYbeSMSpMDR9ofFZGd+Z/iUIgSFbOolmUw==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@types/node': '>=20'
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
 
   styled-jsx@5.1.1:
     resolution: {integrity: sha512-pW7uC1l4mBZ8ugbiZrcIsiIvVx1UmTfw7UkC3Um2tmfUq9Bhk8IiyEIPl6F8agHgjzku6j0xQEZbfA5uSgSaCw==}
@@ -9237,10 +9242,9 @@ snapshots:
 
   strip-json-comments@5.1.0: {}
 
-  stripe@14.25.0:
-    dependencies:
+  stripe@23.2.0(@types/node@26.6.6):
+    optionalDependencies:
       '@types/node': 26.6.6
-      qs: 6.17.1
 
   styled-jsx@5.1.1(@babel/core@7.29.13(supports-color@8.1.1))(react@18.3.1):
     dependencies:
