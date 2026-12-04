@@ -5,6 +5,8 @@ dist
 .env.test
 *.log
 coverage
+.DS_Store
+.devin
 
 .windsurf
 .agents
