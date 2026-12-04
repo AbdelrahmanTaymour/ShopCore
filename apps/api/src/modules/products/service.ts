@@ -132,6 +132,8 @@ export async function searchProducts(query: string) {
 
     return prisma.$queryRawUnsafe(
       `SELECT id, name, description, price, stock,
+              "originalPrice", "discountPercent", images, category, "dressStyle",
+              sizes, colors, "ratingAvg", "ratingCount",
               1 - (embedding <=> $1::vector) AS similarity
        FROM "Product"
        WHERE embedding IS NOT NULL
@@ -142,13 +144,33 @@ export async function searchProducts(query: string) {
   });
 }
 
+// The User model has no display-name column (email + password only), so we
+// derive a readable name from the email's local part: "jane.doe@x.com" -> "Jane Doe".
+function deriveNameFromEmail(email: string): string {
+  const local = email.split("@")[0] ?? "";
+  return (
+    local
+      .replace(/[._-]+/g, " ")
+      .split(" ")
+      .filter(Boolean)
+      .map((w) => w[0].toUpperCase() + w.slice(1))
+      .join(" ") || "Customer"
+  );
+}
+
 export async function listReviews(productId: string, page = 1, limit = 10) {
-  return prisma.review.findMany({
+  const reviews = await prisma.review.findMany({
     where: { productId },
     orderBy: { createdAt: "desc" },
     skip: (page - 1) * limit,
     take: limit,
+    include: { user: { select: { email: true } } },
   });
+
+  return reviews.map(({ user, ...review }) => ({
+    ...review,
+    reviewerName: deriveNameFromEmail(user.email),
+  }));
 }
 
 export async function createReview(
@@ -176,6 +198,7 @@ export async function createReview(
         comment: data.comment,
         verified: Boolean(paidOrderItem),
       },
+      include: { user: { select: { email: true } } },
     });
 
     const agg = await tx.review.aggregate({
@@ -193,6 +216,7 @@ export async function createReview(
     });
 
     await invalidatePattern("products:*");
-    return review;
+    const { user, ...rest } = review;
+    return { ...rest, reviewerName: deriveNameFromEmail(user.email) };
   });
 }
