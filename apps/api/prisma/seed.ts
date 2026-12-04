@@ -152,6 +152,24 @@ const products: SeedProduct[] = [
     images: productImages("sixth-june-carpenter-pants", "trousers", 6, "jpg"),
   },
   {
+    name: "Warm Jacket for Hiking",
+    // Deliberately never says "jacket" in the description — this is the
+    // exact case the /search page's AI-semantic-search demo is built
+    // around: a query like "warm jacket for hiking" should still surface
+    // this product by meaning/embedding similarity, not by keyword match.
+    description:
+      "Insulated cold-weather outerwear built to trap body heat on exposed trails. Weatherproof shell, adjustable hood, and a snug cuff to keep wind out on long treks through freezing conditions.",
+    price: 210,
+    originalPrice: 250,
+    discountPercent: 16,
+    stock: 24,
+    category: "jacket",
+    dressStyle: "Casual",
+    sizes: ["Small", "Medium", "Large", "X-Large"],
+    colors: ["#4F583E", "#000000"],
+    images: productImages("warm-jacket-for-hiking", "jacket", 4, "jpg"),
+  },
+  {
     name: "Sixth June Tactical Pants",
     description:
       "Multi-pocket tactical trousers in a durable ripstop fabric with an adjustable drawstring waist.",
@@ -246,8 +264,16 @@ async function ensureReviewers(): Promise<{ id: string }[]> {
 }
 
 async function main() {
-  console.log("Resetting products (and their reviews) before reseeding...");
+  console.log(
+    "Resetting products (and their reviews/orders) before reseeding...",
+  );
   await prisma.review.deleteMany();
+  // Test orders placed during Stripe checkout testing reference products via
+  // OrderItem (a restricting FK), so those have to go before products can be
+  // deleted — otherwise product.deleteMany() fails with a foreign-key
+  // violation, which is exactly what just happened.
+  await prisma.orderItem.deleteMany();
+  await prisma.order.deleteMany();
   await prisma.product.deleteMany();
 
   console.log("Ensuring demo reviewer accounts exist...");
