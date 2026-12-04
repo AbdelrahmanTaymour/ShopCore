@@ -8,7 +8,7 @@ type PaginationProps = {
 
 function getPageNumbers(page: number, totalPages: number): (number | "...")[] {
   const pages = new Set<number>([1, totalPages, page, page - 1, page + 1]);
-  const sorted = [...pages]
+  const sorted = Array.from(pages)
     .filter((p) => p >= 1 && p <= totalPages)
     .sort((a, b) => a - b);
 
