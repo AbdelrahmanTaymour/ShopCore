@@ -3,10 +3,6 @@
 @tailwind utilities;
 
 :root {
-  /* Roughly matches a 4-column product grid inside the 1240px max-width
-     container with gap-6 (24px) gutters: (1240 - 3*24) / 4 ≈ 292px.
-     Adjust once the actual ProductCard component is in place and you can
-     see it against the real grid. */
   --productCard: 292px;
 }
 
