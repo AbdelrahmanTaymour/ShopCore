@@ -10,8 +10,8 @@ import {
   retryCheckoutRequest,
 } from "@/services/axios/requests/orders";
 import { normalizeApiError } from "@/services/axios";
-import { OrderStatusBadge } from "./OrderStatusBadge";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { OrderStatusBadge } from "./OrderStatusBadge";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, {

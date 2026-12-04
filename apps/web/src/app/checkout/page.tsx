@@ -6,9 +6,9 @@ import Link from "next/link";
 import { useAppDispatch, useAppSelector } from "@/hook/useAppRedux";
 import { clearCart } from "@/services/redux/slice/cartSlice";
 import { BigHeading } from "@/components/common/BigHeading";
+import { CheckoutSkeleton } from "@/components/forPages/checkout/CheckoutSkeleton";
 import { CheckoutItemsList } from "@/components/forPages/checkout/CheckoutItemsList";
 import { CheckoutSummary } from "@/components/forPages/checkout/CheckoutSummary";
-import { CheckoutSkeleton } from "@/components/forPages/checkout/CheckoutSkeleton";
 
 export default function CheckoutPage() {
   const router = useRouter();

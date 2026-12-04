@@ -42,9 +42,7 @@ export function CheckoutSummary({
           quantity: item.quantity,
         })),
       );
-      // The order is already created (and stock decremented) server-side at
-      // this point, regardless of whether payment is completed — so the
-      // local cart should be cleared now, before navigating away to Stripe.
+      
       onOrderPlaced();
       window.location.href = checkoutUrl;
     } catch (err) {
