@@ -31,11 +31,9 @@ export async function processEvent(eventId: string, payload: WebhookPayload) {
       }
     });
 
-    // Emit only after the transaction has actually committed,
-    // since a rollback would mean this update never happened.
     if (updatedOrder) {
       emitOrderUpdate(updatedOrder.userId, {
-        eventId,
+        eventId: updatedOrder.id,
         status: updatedOrder.status,
         timestamp: new Date().toISOString(),
       });
