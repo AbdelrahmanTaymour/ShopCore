@@ -10,4 +10,4 @@ coverage
 .agents
 .claude
 .cursor
-.devin
+.devin.DS_Store
