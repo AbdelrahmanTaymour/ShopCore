@@ -42,6 +42,7 @@ export function CheckoutSummary({
           quantity: item.quantity,
         })),
       );
+      
       onOrderPlaced();
       window.location.href = checkoutUrl;
     } catch (err) {
