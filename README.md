@@ -18,8 +18,7 @@
 
 _A full-stack e-commerce engineering capstone demonstrating end-to-end production architecture—featuring atomic checkout transactions, Stripe payments, real-time Socket.IO order updates, `pgvector` semantic search, Redis caching, and idempotent webhook processing._
 
-[Explore Live Store »](https://shop-core-ebon.vercel.app) · [Architecture Docs](./docs/ARCHITECTURE.md) · [Deployment Guide](./DEPLOYMENT.md)
-
+[Explore Live Store »](https://eshop-core.vercel.app/)
 </div>
 
 ---
@@ -35,7 +34,6 @@ _A full-stack e-commerce engineering capstone demonstrating end-to-end productio
 - [Environment Variables](#environment-variables)
 - [Testing](#testing)
 - [Deployment](#deployment)
-- [Known Limitations](#known-limitations)
 - [License](#license)
 
 ---
@@ -133,93 +131,70 @@ ShopCore/
 ---
 
 ## Local Development
-
+ 
 ### Prerequisites
-
-- **Node.js** `20+`
-- **pnpm** `9+`
-- **Docker** (for local PostgreSQL with `pgvector` and Redis)
-
-### Quickstart
-
-1. **Clone the repository and install dependencies:**
-
+- Node.js 20+
+- pnpm 9+
+- Docker (for local Postgres + Redis)
+ 
+### Setup
+ 
 ```bash
-git clone [https://github.com/AbdelrahmanTaymour/ShopCore.git](https://github.com/AbdelrahmanTaymour/ShopCore.git)
+git clone https://github.com/AbdelrahmanTaymour/ShopCore.git
 cd ShopCore
 pnpm install
-
-```
-
-2. **Start local PostgreSQL and Redis containers:**
-
-```bash
+ 
+# start local Postgres + Redis
 docker compose up -d postgres redis
-
-```
-
-3. **Configure environment variables:**
-
-```bash
+ 
+# apps/api/.env — copy and fill in (see Environment Variables below)
 cp apps/api/.env.example apps/api/.env
-
-```
-
-_(Update `apps/api/.env` with your local database, Redis, and Stripe test keys—see [Environment Variables](https://www.google.com/search?q=%23environment-variables))._ 4. **Run database migrations and seed catalog data:**
-
-```bash
-pnpm --filter api exec prisma migrate deploy
-pnpm --filter api exec prisma db seed
-
-```
-
-5. **Start both the API (`:4000`) and Web (`:3000`) applications:**
-
-```bash
+ 
+# apply migrations + seed
+cd apps/api
+pnpm exec prisma migrate deploy
+pnpm exec prisma db seed
+cd ../..
+ 
+# run both apps
 pnpm dev
-
 ```
-
-### Forwarding Stripe Webhooks Locally
-
-Because Stripe cannot reach `localhost` directly, use the [Stripe CLI](https://stripe.com/docs/stripe-cli) to forward events during local development:
-
+ 
+The API listens on `:4000`, the web app on `:3000`.
+ 
+### Stripe webhooks locally
+ 
+Stripe can't reach `localhost` directly — forward events with the Stripe CLI:
+ 
 ```bash
 stripe listen --forward-to localhost:4000/api/v1/webhooks/stripe
-
 ```
-
-Copy the generated webhook signing secret (`whsec_...`) into `apps/api/.env` as `STRIPE_WEBHOOK_SECRET`.
-
----
-
+ 
+Copy the printed signing secret into `apps/api/.env` as `STRIPE_WEBHOOK_SECRET`.
+ 
 ## Environment Variables
-
-### Backend (`apps/api/.env`)
-
-| Variable                 | Required | Description                                                                                          |
-| ------------------------ | -------- | ---------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`           | Yes      | PostgreSQL connection string (requires the `pgvector` extension)                                     |
-| `REDIS_URL`              | Yes      | Redis connection string for caching and rate limiting                                                |
-| `JWT_SECRET`             | Yes      | Secret key used to sign and verify authentication JWTs                                               |
-| `STRIPE_SECRET_KEY`      | Yes      | Stripe secret API key (`sk_test_...`)                                                                |
-| `STRIPE_WEBHOOK_SECRET`  | Yes      | Signing secret from your Stripe webhook endpoint (`whsec_...`)                                       |
-| `WEBHOOK_SIGNING_SECRET` | Yes      | Secret key for verifying the custom HMAC webhook route                                               |
-| `FRONTEND_URL`           | No       | Public storefront URL for Stripe redirects and product image URLs (default: `http://localhost:3000`) |
-| `PORT`                   | No       | Port for the Express server (default: `4000`)                                                        |
-
-### Frontend (`apps/web/.env.local`)
-
-| Variable              | Required | Description                                                                            |
-| --------------------- | -------- | -------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_API_URL` | Yes      | Base URL of the backend API including `/api/v1` (e.g., `http://localhost:4000/api/v1`) |
-
----
-
+ 
+**`apps/api/.env`:**
+ 
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | Postgres connection string (must have `pgvector` extension available) |
+| `REDIS_URL` | Redis connection string |
+| `JWT_SECRET` | Secret for signing auth tokens |
+| `STRIPE_SECRET_KEY` | Stripe secret API key |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret from your Stripe webhook endpoint |
+| `WEBHOOK_SIGNING_SECRET` | Secret for the custom HMAC webhook route |
+| `FRONTEND_URL` | Public URL of the web app — used for Stripe `success_url`/`cancel_url` and for building product image URLs sent to Stripe (default: `http://localhost:3000`) |
+| `PORT` | API port (default `4000`) |
+ 
+**`apps/web`** (Vercel project settings / `.env.local`):
+ 
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | Base URL of the API, including `/api/v1` (e.g. `https://api-production-6c5d886d.up.railway.app/api/v1`) |
+ 
 ## Testing
-
-Execute the automated test suite across the API workspace:
-
+ 
 ```bash
 pnpm test
 ```
