@@ -4,7 +4,7 @@
 
 **Production-Grade Full-Stack E-Commerce Platform**
 
-[![Live Store](https://img.shields.io/badge/Live_Demo-ShopCore_Storefront-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://shop-core-ebon.vercel.app)
+[![Live Store](https://img.shields.io/badge/Live_Demo-ShopCore_Storefront-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://eshop-core.vercel.app)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
 ![Next.js](https://img.shields.io/badge/Next.js_14-000000?style=flat-square&logo=next.js&logoColor=white)
